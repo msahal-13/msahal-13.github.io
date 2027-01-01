@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mohammad Sahal</title>
-<meta name="claude:search" content="Interactive 3D portfolio website of a computer science student who builds AI products and robots. Their own portrait video plays full screen in a cool teal filter in front of a dark wire grid that reacts to the pointer, then opens onto a white room where project screens float past, then a robot arm visitors can steer, car designs, a courtroom and travel pictures, all with an old-monitor look. Pictures marked AI are placeholders. Also known as a developer portfolio or personal site.">
+<meta name="claude:search" content="Interactive 3D portfolio website of a computer science student who builds AI products and robots. Their own portrait video plays full screen as large square pixels in a cool teal filter in front of a dark wire grid that reacts to the pointer, then opens onto a white room where project screens float past, then a robot arm visitors can steer, car designs, a courtroom and travel pictures, all with an old-monitor look. Pictures marked AI are placeholders. Also known as a developer portfolio or personal site.">
 <meta name="description" content="Mohammad Sahal builds AI products and robots. Computer science at Arizona State University.">
 <meta property="og:title" content="Mohammad Sahal"><meta property="og:description" content="I build AI products, robots and the code that joins them."><meta property="og:type" content="website"><meta property="og:url" content="https://msahal-13.github.io/"><meta property="og:image" content="https://msahal-13.github.io/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%2307020c'/%3E%3Cpath fill='%23ff4a1c' d='M1 1h1v1h1v1h2V2h1V1h1v6H6V4H5v1H3V4H2v3H1z'/%3E%3C/svg%3E">
@@ -181,11 +181,13 @@ const face = (() => {
   const u={map:{value:load("me")},t:{value:0},on:{value:0},asp:{value:1},off:{value:new T.Vector2()},zoom:{value:750},m:{value:new T.Vector2(9,9)},warm:{value:0},dark:{value:0}};
   if(!still){vid.src=vid.canPlayType('video/mp4; codecs="avc1.64001E"')?"me.mp4":"me.webm";vid.addEventListener("playing",()=>{if(u.map.value.isVideoTexture)return;const v=new T.VideoTexture(vid);v.minFilter=v.magFilter=T.LinearFilter;u.map.value=v;});}
   const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,extensions:{derivatives:true},uniforms:u,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragmentShader:`varying vec2 v;uniform sampler2D map;uniform float t,on,asp,zoom,warm,dark;uniform vec2 off,m;${NOISE}
+  fragmentShader:`#define PIX (1./104.) // size of one square: 104 of them fit the screen height
+varying vec2 v;uniform sampler2D map;uniform float t,on,asp,zoom,warm,dark;uniform vec2 off,m;${NOISE}
 vec3 tone(float i,float w){vec3 a=mix(vec3(.004,.010,.013),vec3(.055,.15,.16),smoothstep(0.,.3,i));a=mix(a,vec3(.42,.62,.60),smoothstep(.2,.62,i));a=mix(a,vec3(.96,1.,.95),smoothstep(.55,1.,i));
  vec3 b=mix(vec3(.012,.005,.006),vec3(.26,.04,.02),smoothstep(0.,.3,i));b=mix(b,vec3(.93,.32,.11),smoothstep(.2,.62,i));b=mix(b,vec3(1.,.90,.72),smoothstep(.55,1.,i));return mix(a,b,w);}
 void main(){vec2 w=(v-.5)*vec2(asp,1.);
- vec2 p=vec2(262.,435.)+(w-off)*zoom;vec2 k=p/vec2(540.,960.);vec3 c=texture2D(map,clamp(k,.001,.999)).rgb;
+ vec2 wp=(floor(w/PIX)+.5)*PIX,p=vec2(262.,435.)+(wp-off)*zoom,k=p/vec2(540.,960.);vec3 c=vec3(0.);
+ for(int a=-1;a<2;a++)for(int b=-1;b<2;b++)c+=texture2D(map,clamp((p+vec2(float(a),float(b))*PIX*zoom*.33)/vec2(540.,960.),.001,.999)).rgb/9.;
  float edge=smoothstep(0.,46.,p.x)*smoothstep(540.,440.,p.x)*step(0.,k.y)*step(k.y,1.);float r=length((p-vec2(262.,455.))/vec2(330.,520.));
  float L=dot(c,vec3(.36,.52,.12));L=smoothstep(.05,.97,L);L*=mix(1.,.30,smoothstep(.42,1.,r));
  float s=.142;vec2 cell;for(int i=0;i<4;i++){cell=(floor(w/s)+.5)*s;if(i==3||max(0.,length(cell-m)-.04)>s*.78)break;s*=.5;}
